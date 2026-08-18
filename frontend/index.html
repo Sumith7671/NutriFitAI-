@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriFit AI - Production AI Nutrition & Fitness Platform</title>
+  <meta name="description" content="Personalized AI nutrition plans, budget meal optimization, camera food scanner, macro tracking, and adaptive workout programs.">
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Chart.js for interactive analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- App Main Wrapper -->
+  <div id="app-root" class="app-container">
+
+    <!-- ================= SIDEBAR NAVIGATION (DESKTOP) ================= -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div class="brand-name">NutriFit <span style="color: var(--secondary)">AI</span></div>
+        <span class="brand-badge">PRO</span>
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="#dashboard" class="nav-item active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+        <li><a href="#nutrition" class="nav-item" data-view="nutrition"><i class="fa-solid fa-utensils"></i> Nutrition Plan</a></li>
+        <li><a href="#tracker" class="nav-item" data-view="tracker"><i class="fa-solid fa-bowl-food"></i> Food Tracker</a></li>
+        <li><a href="#scanner" class="nav-item" data-view="scanner"><i class="fa-solid fa-camera-retro"></i> AI Food Scanner</a></li>
+        <li><a href="#workout" class="nav-item" data-view="workout"><i class="fa-solid fa-dumbbell"></i> Workout Planner</a></li>
+        <li><a href="#progress" class="nav-item" data-view="progress"><i class="fa-solid fa-chart-line"></i> Progress Analytics</a></li>
+        <li><a href="#coach" class="nav-item" data-view="coach"><i class="fa-solid fa-robot"></i> NutriFit Coach</a></li>
+        <li><a href="#recipes" class="nav-item" data-view="recipes"><i class="fa-solid fa-book-bookmark"></i> Recipe Library</a></li>
+        <li id="nav-admin-link" style="display: none;"><a href="#admin" class="nav-item" data-view="admin"><i class="fa-solid fa-shield-halved"></i> Admin Portal</a></li>
+      </ul>
+
+      <div class="user-snippet">
+        <div class="user-avatar" id="sidebar-user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-user-name">Alex Sharma</div>
+          <div class="user-role" id="sidebar-user-role">Free Athlete</div>
+        </div>
+        <button id="btn-logout" class="btn-logout" title="Log Out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+      </div>
+    </aside>
+
+    <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
+    <nav class="bottom-nav">
+      <a href="#dashboard" class="bottom-nav-item active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i> Home</a>
+      <a href="#nutrition" class="bottom-nav-item" data-view="nutrition"><i class="fa-solid fa-utensils"></i> Meals</a>
+      <a href="#scanner" class="bottom-nav-item" data-view="scanner" style="color: var(--secondary);"><i class="fa-solid fa-camera"></i> Scan</a>
+      <a href="#workout" class="bottom-nav-item" data-view="workout"><i class="fa-solid fa-dumbbell"></i> Workout</a>
+      <a href="#coach" class="bottom-nav-item" data-view="coach"><i class="fa-solid fa-robot"></i> Coach</a>
+    </nav>
+
+    <!-- ================= MAIN CONTENT WRAPPER ================= -->
+    <main class="main-content">
+
+      <!-- TOP APP HEADER -->
+      <header class="top-header" id="main-top-header">
+        <div class="header-greeting">
+          <h1 id="header-greeting-text">Good Morning, Alex 👋</h1>
+          <p>Goal: <span class="goal-tag" id="header-goal-tag">Lose Weight (10 kg)</span> • <span id="header-date-text">Today</span></p>
+        </div>
+
+        <div class="header-actions">
+          <button id="theme-toggle-btn" class="btn-icon" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+          <button id="btn-header-scan" class="btn btn-primary btn-sm"><i class="fa-solid fa-camera"></i> Scan Meal</button>
+          <button id="btn-quick-log" class="btn btn-secondary btn-sm"><i class="fa-solid fa-plus"></i> Log Food</button>
+        </div>
+      </header>
+
+      <!-- ================= VIEW 1: AUTHENTICATION (SIGN IN / SIGN UP) ================= -->
+      <section id="view-auth" class="view-panel" style="display: none; max-width: 480px; margin: 3rem auto;">
+        <div class="glass-panel" style="padding: 2.5rem;">
+          <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="brand-icon" style="width: 52px; height: 52px; margin: 0 auto 1rem auto; font-size: 1.6rem;"><i class="fa-solid fa-leaf"></i></div>
+            <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px;">NutriFit <span style="color: var(--secondary)">AI</span></h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">Your AI-Powered Nutrition, Budget & Fitness Platform</p>
+          </div>
+
+          <!-- Auth Tabs -->
+          <div style="display: flex; background: rgba(255,255,255,0.05); padding: 4px; border-radius: var(--radius-sm); margin-bottom: 1.5rem;">
+            <button id="tab-login" class="btn btn-sm" style="flex: 1; background: var(--bg-surface-elevated); color: white;">Sign In</button>
+            <button id="tab-register" class="btn btn-sm" style="flex: 1; color: var(--text-muted);">Create Account</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="form-login">
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" id="login-email" class="form-control" placeholder="alex@nutrifit.ai" value="demo@nutrifit.ai" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" id="login-password" class="form-control" placeholder="••••••••" value="password123" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;"><i class="fa-solid fa-right-to-bracket"></i> Sign In to NutriFit</button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="form-register" style="display: none;">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="reg-name" class="form-control" placeholder="Alex Sharma" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" id="reg-email" class="form-control" placeholder="alex@nutrifit.ai" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password (Min 6 chars)</label>
+              <input type="password" id="reg-password" class="form-control" placeholder="••••••••" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+          </form>
+
+          <!-- One-Click Instant Demo Access -->
+          <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-glass); text-align: center;">
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.75rem;">Instant One-Click Testing Access:</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <button id="btn-quick-demo-user" class="btn btn-secondary btn-sm" style="flex: 1;"><i class="fa-solid fa-user"></i> Demo User</button>
+              <button id="btn-quick-demo-admin" class="btn btn-secondary btn-sm" style="flex: 1;"><i class="fa-solid fa-shield"></i> Admin Portal</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: 8-STEP ONBOARDING WIZARD ================= -->
+      <section id="view-onboarding" class="view-panel" style="display: none; max-width: 780px; margin: 1rem auto;">
+        <div class="glass-panel" style="padding: 2.5rem;">
+          <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h2 id="wizard-title" style="font-size: 1.5rem; font-weight: 800;">Step 1 — Basic Information</h2>
+              <p id="wizard-subtitle" style="color: var(--text-muted); font-size: 0.85rem;">Let's customize your clinical nutrition and workout plan.</p>
+            </div>
+            <span id="wizard-step-indicator" class="goal-tag">Step 1 of 8</span>
+          </div>
+
+          <!-- Step Progress Dots -->
+          <div class="wizard-progress">
+            <div class="wizard-step-dot active" data-step="1"></div>
+            <div class="wizard-step-dot" data-step="2"></div>
+            <div class="wizard-step-dot" data-step="3"></div>
+            <div class="wizard-step-dot" data-step="4"></div>
+            <div class="wizard-step-dot" data-step="5"></div>
+            <div class="wizard-step-dot" data-step="6"></div>
+            <div class="wizard-step-dot" data-step="7"></div>
+            <div class="wizard-step-dot" data-step="8"></div>
+          </div>
+
+          <!-- Wizard Forms Container -->
+          <div id="wizard-steps-container">
+
+            <!-- Step 1: Basic Info -->
+            <div class="wizard-step-page" id="wizard-step-1">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" id="ob-name" class="form-control" value="Alex Sharma">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Age</label>
+                  <input type="number" id="ob-age" class="form-control" value="25" min="14" max="95">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Biological Gender</label>
+                <div class="choice-grid">
+                  <div class="choice-card selected" data-group="gender" data-val="male"><i class="fa-solid fa-mars"></i><span>Male</span></div>
+                  <div class="choice-card" data-group="gender" data-val="female"><i class="fa-solid fa-venus"></i><span>Female</span></div>
+                  <div class="choice-card" data-group="gender" data-val="other"><i class="fa-solid fa-genderless"></i><span>Other</span></div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Height (cm)</label>
+                  <input type="number" id="ob-height" class="form-control" value="175" step="0.5">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Current Weight (kg)</label>
+                  <input type="number" id="ob-weight" class="form-control" value="75" step="0.5">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Target Weight (kg)</label>
+                  <input type="number" id="ob-target-weight" class="form-control" value="68" step="0.5">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Desired Timeline</label>
+                  <select id="ob-timeline" class="form-control">
+                    <option value="8">8 Weeks (Aggressive)</option>
+                    <option value="12" selected>12 Weeks (Recommended)</option>
+                    <option value="16">16 Weeks (Steady)</option>
+                    <option value="24">24 Weeks (Long-term)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Goal -->
+            <div class="wizard-step-page" id="wizard-step-2" style="display: none;">
+              <label class="form-label" style="margin-bottom: 1rem;">What is your primary fitness goal?</label>
+              <div class="choice-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="choice-card selected" data-group="goal" data-val="Weight Loss"><i class="fa-solid fa-fire"></i><span>Lose Weight</span></div>
+                <div class="choice-card" data-group="goal" data-val="Fat Loss"><i class="fa-solid fa-bullseye"></i><span>Lose Fat (Preserve Muscle)</span></div>
+                <div class="choice-card" data-group="goal" data-val="Muscle Gain"><i class="fa-solid fa-dumbbell"></i><span>Build Muscle (Hypertrophy)</span></div>
+                <div class="choice-card" data-group="goal" data-val="Body Recomposition"><i class="fa-solid fa-arrows-rotate"></i><span>Body Recomposition</span></div>
+                <div class="choice-card" data-group="goal" data-val="Weight Gain"><i class="fa-solid fa-arrow-trend-up"></i><span>Gain Weight</span></div>
+                <div class="choice-card" data-group="goal" data-val="General Fitness"><i class="fa-solid fa-heart-pulse"></i><span>Improve Fitness & Energy</span></div>
+              </div>
+            </div>
+
+            <!-- Step 3: Activity Level -->
+            <div class="wizard-step-page" id="wizard-step-3" style="display: none;">
+              <label class="form-label" style="margin-bottom: 1rem;">How active are you on a daily basis?</label>
+              <div class="choice-grid" style="grid-template-columns: 1fr;">
+                <div class="choice-card" data-group="activity" data-val="Sedentary"><span>Sedentary (Desk Job, Little to no exercise)</span></div>
+                <div class="choice-card" data-group="activity" data-val="Lightly Active"><span>Lightly Active (Light exercise 1-3 days/week)</span></div>
+                <div class="choice-card selected" data-group="activity" data-val="Moderately Active"><span>Moderately Active (Exercise 3-5 days/week)</span></div>
+                <div class="choice-card" data-group="activity" data-val="Very Active"><span>Very Active (Hard training 6-7 days/week)</span></div>
+              </div>
+              <div class="form-row" style="margin-top: 1.5rem;">
+                <div class="form-group">
+                  <label class="form-label">Daily Steps Goal</label>
+                  <input type="number" id="ob-steps" class="form-control" value="8000" step="500">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Workout Days / Week</label>
+                  <input type="number" id="ob-freq" class="form-control" value="4" min="2" max="6">
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4: Diet Preference -->
+            <div class="wizard-step-page" id="wizard-step-4" style="display: none;">
+              <label class="form-label">Dietary Preference</label>
+              <div class="choice-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="choice-card selected" data-group="diet" data-val="Vegetarian"><i class="fa-solid fa-seedling"></i><span>Vegetarian</span></div>
+                <div class="choice-card" data-group="diet" data-val="Non-Vegetarian"><i class="fa-solid fa-drumstick-bite"></i><span>Non-Vegetarian</span></div>
+                <div class="choice-card" data-group="diet" data-val="Eggetarian"><i class="fa-solid fa-egg"></i><span>Eggetarian</span></div>
+                <div class="choice-card" data-group="diet" data-val="Vegan"><i class="fa-solid fa-leaf"></i><span>Vegan (Plant-Based)</span></div>
+              </div>
+              <div class="form-group" style="margin-top: 1.5rem;">
+                <label class="form-label">Cuisine Style</label>
+                <select id="ob-cuisine" class="form-control">
+                  <option value="Indian" selected>Indian (North, South, Homestyle)</option>
+                  <option value="Western">Western & Continental</option>
+                  <option value="Mixed">Mixed Global Cuisine</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 5: Food Preferences & Allergies -->
+            <div class="wizard-step-page" id="wizard-step-5" style="display: none;">
+              <label class="form-label">Known Allergies / Intolerances (Will NEVER be included):</label>
+              <div class="choice-grid" style="grid-template-columns: repeat(3, 1fr);" id="allergy-selector-grid">
+                <div class="choice-card" data-group="allergy" data-val="dairy"><span>Dairy / Lactose</span></div>
+                <div class="choice-card" data-group="allergy" data-val="gluten"><span>Gluten / Wheat</span></div>
+                <div class="choice-card" data-group="allergy" data-val="peanuts"><span>Peanuts</span></div>
+                <div class="choice-card" data-group="allergy" data-val="soy"><span>Soy / Soya</span></div>
+                <div class="choice-card" data-group="allergy" data-val="fish"><span>Fish / Seafood</span></div>
+                <div class="choice-card" data-group="allergy" data-val="egg"><span>Eggs</span></div>
+              </div>
+              <div class="form-row" style="margin-top: 1.5rem;">
+                <div class="form-group">
+                  <label class="form-label">Spiciness Level</label>
+                  <select id="ob-spice" class="form-control">
+                    <option value="Mild">Mild</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">Spicy / Authentic</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Religious / Cultural Fasting</label>
+                  <input type="text" id="ob-religious" class="form-control" placeholder="None, Jain, Halal, etc.">
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 6: Budget -->
+            <div class="wizard-step-page" id="wizard-step-6" style="display: none;">
+              <label class="form-label">What is your food budget?</label>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Budget Amount</label>
+                  <input type="number" id="ob-budget-val" class="form-control" value="250" min="50">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Frequency & Currency</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <select id="ob-budget-period" class="form-control" style="flex: 1;">
+                      <option value="daily" selected>Per Day</option>
+                      <option value="weekly">Per Week</option>
+                      <option value="monthly">Per Month</option>
+                    </select>
+                    <select id="ob-currency" class="form-control" style="width: 90px;">
+                      <option value="INR" selected>INR (₹)</option>
+                      <option value="USD">USD ($)</option>
+                      <option value="EUR">EUR (€)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="glass-panel" style="padding: 1.25rem; background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25);">
+                <div style="font-weight: 700; color: var(--primary); font-size: 0.95rem; margin-bottom: 4px;">Smart Budget Optimizer Active</div>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">The AI will engineer high-protein, nutrient-dense meal templates (soy, eggs, dal, chickpeas, curd, oats, chicken) staying strictly within your daily limit.</p>
+              </div>
+            </div>
+
+            <!-- Step 7: Meal Timing -->
+            <div class="wizard-step-page" id="wizard-step-7" style="display: none;">
+              <label class="form-label">How many meals do you prefer per day?</label>
+              <div class="choice-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="choice-card" data-group="meals" data-val="2"><span>2 Meals</span></div>
+                <div class="choice-card" data-group="meals" data-val="3"><span>3 Meals</span></div>
+                <div class="choice-card selected" data-group="meals" data-val="4"><span>4 Meals (Standard)</span></div>
+                <div class="choice-card" data-group="meals" data-val="5"><span>5 Meals (High Frequency)</span></div>
+              </div>
+            </div>
+
+            <!-- Step 8: Workout & Injury Screening -->
+            <div class="wizard-step-page" id="wizard-step-8" style="display: none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Experience Level</label>
+                  <select id="ob-exp" class="form-control">
+                    <option value="Beginner" selected>Beginner (< 1 Year)</option>
+                    <option value="Intermediate">Intermediate (1-3 Years)</option>
+                    <option value="Advanced">Advanced (3+ Years)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Training Location</label>
+                  <select id="ob-location" class="form-control">
+                    <option value="Gym" selected>Full Gym</option>
+                    <option value="Home">Home Workout</option>
+                    <option value="Outdoor">Outdoor / Calisthenics</option>
+                  </select>
+                </div>
+              </div>
+              <label class="form-label" style="margin-top: 1rem;">Injury Flags / Restrictions (Exercises will be safely substituted):</label>
+              <div class="choice-grid" style="grid-template-columns: repeat(3, 1fr);" id="injury-selector-grid">
+                <div class="choice-card" data-group="injury" data-val="Lower Back"><span>Lower Back</span></div>
+                <div class="choice-card" data-group="injury" data-val="Knee"><span>Knees</span></div>
+                <div class="choice-card" data-group="injury" data-val="Shoulder"><span>Shoulders</span></div>
+                <div class="choice-card" data-group="injury" data-val="Wrist"><span>Wrists / Elbows</span></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Wizard Navigation Buttons -->
+          <div style="display: flex; justify-content: space-between; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-glass);">
+            <button id="wizard-prev-btn" class="btn btn-secondary" style="display: none;"><i class="fa-solid fa-arrow-left"></i> Previous</button>
+            <button id="wizard-next-btn" class="btn btn-primary" style="margin-left: auto;">Next Step <i class="fa-solid fa-arrow-right"></i></button>
+            <button id="wizard-submit-btn" class="btn btn-primary" style="display: none; margin-left: auto;"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Plan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: DASHBOARD ================= -->
+      <section id="view-dashboard" class="view-panel">
+        <div class="dashboard-grid">
+
+          <!-- 1. Hero Calorie & Macro Card (Col Span 2) -->
+          <div class="glass-panel hero-nutrition-card col-span-2">
+            <div class="calorie-ring-box">
+              <svg class="calorie-svg" viewBox="0 0 200 200">
+                <defs>
+                  <linearGradient id="emerald-cyan-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#06b6d4" />
+                  </linearGradient>
+                </defs>
+                <circle class="calorie-bg-circle" cx="100" cy="100" r="90" />
+                <circle id="calorie-svg-meter" class="calorie-progress-circle" cx="100" cy="100" r="90" />
+              </svg>
+              <div class="calorie-center-label">
+                <div class="calorie-val" id="dash-cals-consumed">0</div>
+                <div class="calorie-unit">of <span id="dash-cals-target">2,100</span> kcal</div>
+                <div class="calorie-remaining" id="dash-cals-remaining">2,100 remaining</div>
+              </div>
+            </div>
+
+            <div class="macros-container">
+              <!-- Protein -->
+              <div class="macro-bar-item">
+                <div class="macro-label-row">
+                  <span class="macro-name"><span class="macro-dot dot-protein"></span> Protein</span>
+                  <span class="macro-numbers"><strong id="dash-prot-val">0</strong> / <span id="dash-prot-target">140</span>g</span>
+                </div>
+                <div class="macro-track"><div id="dash-prot-bar" class="macro-fill fill-protein" style="width: 0%;"></div></div>
+              </div>
+
+              <!-- Carbs -->
+              <div class="macro-bar-item">
+                <div class="macro-label-row">
+                  <span class="macro-name"><span class="macro-dot dot-carbs"></span> Carbohydrates</span>
+                  <span class="macro-numbers"><strong id="dash-carbs-val">0</strong> / <span id="dash-carbs-target">200</span>g</span>
+                </div>
+                <div class="macro-track"><div id="dash-carbs-bar" class="macro-fill fill-carbs" style="width: 0%;"></div></div>
+              </div>
+
+              <!-- Fat -->
+              <div class="macro-bar-item">
+                <div class="macro-label-row">
+                  <span class="macro-name"><span class="macro-dot dot-fat"></span> Healthy Fats</span>
+                  <span class="macro-numbers"><strong id="dash-fat-val">0</strong> / <span id="dash-fat-target">60</span>g</span>
+                </div>
+                <div class="macro-track"><div id="dash-fat-bar" class="macro-fill fill-fat" style="width: 0%;"></div></div>
+              </div>
+
+              <!-- Fiber -->
+              <div class="macro-bar-item">
+                <div class="macro-label-row">
+                  <span class="macro-name"><span class="macro-dot dot-fiber"></span> Dietary Fiber</span>
+                  <span class="macro-numbers"><strong id="dash-fiber-val">0</strong> / <span id="dash-fiber-target">30</span>g</span>
+                </div>
+                <div class="macro-track"><div id="dash-fiber-bar" class="macro-fill fill-fiber" style="width: 0%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Today's Workout Widget (Col Span 1) -->
+          <div class="glass-panel metric-card col-span-1">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-dumbbell" style="color: var(--accent-purple)"></i> Scheduled Workout</span>
+              <span class="goal-tag" id="dash-workout-status">Pending</span>
+            </div>
+            <div>
+              <div class="metric-val-main" id="dash-workout-title" style="font-size: 1.3rem;">Chest & Triceps Power</div>
+              <div class="metric-sub" id="dash-workout-sub">4 Exercises • 45 Minutes • Gym</div>
+            </div>
+            <div class="metric-action-row">
+              <button id="btn-dash-start-workout" class="btn btn-primary btn-sm" style="flex: 1;"><i class="fa-solid fa-play"></i> Start Workout</button>
+            </div>
+          </div>
+
+          <!-- 3. Quick Action Strip (Col Span 3) -->
+          <div class="quick-action-strip col-span-3">
+            <div class="action-card" id="card-action-scan">
+              <div class="action-icon-box icon-scan"><i class="fa-solid fa-camera"></i></div>
+              <div class="action-text"><h4>AI Camera Scan</h4><p>Scan food & auto-log</p></div>
+            </div>
+            <div class="action-card" id="card-action-log">
+              <div class="action-icon-box icon-log"><i class="fa-solid fa-plus"></i></div>
+              <div class="action-text"><h4>Log Food Item</h4><p>Search 100+ database</p></div>
+            </div>
+            <div class="action-card" id="card-action-coach">
+              <div class="action-icon-box icon-coach"><i class="fa-solid fa-robot"></i></div>
+              <div class="action-text"><h4>NutriFit Coach</h4><p>Ask nutrition questions</p></div>
+            </div>
+            <div class="action-card" id="card-action-recipes">
+              <div class="action-icon-box icon-workout"><i class="fa-solid fa-book-bookmark"></i></div>
+              <div class="action-text"><h4>High-Protein Recipes</h4><p>Browse 20+ meal recipes</p></div>
+            </div>
+          </div>
+
+          <!-- 4. Water Hydration Card -->
+          <div class="glass-panel metric-card col-span-1">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-droplet" style="color: var(--accent-blue)"></i> Water Intake</span>
+              <span id="dash-water-pct" style="font-size: 0.8rem; font-weight: 700; color: var(--accent-blue);">0%</span>
+            </div>
+            <div>
+              <div class="metric-val-main"><span id="dash-water-val">0.0</span> / <span id="dash-water-target">3.0</span> L</div>
+              <div class="metric-sub">Hydration improves muscle synthesis & digestion.</div>
+            </div>
+            <div class="metric-action-row">
+              <button id="btn-add-water" class="btn btn-secondary btn-sm" style="flex: 1;"><i class="fa-solid fa-plus"></i> +250 ml Glass</button>
+            </div>
+          </div>
+
+          <!-- 5. Daily Food Budget Card -->
+          <div class="glass-panel metric-card col-span-1">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-wallet" style="color: var(--primary)"></i> Food Budget Tracker</span>
+              <span class="goal-tag" id="dash-budget-status" style="background: rgba(16,185,129,0.15);">On Budget</span>
+            </div>
+            <div>
+              <div class="metric-val-main"><span id="dash-budget-currency">₹</span><span id="dash-budget-spent">0</span> / <span id="dash-budget-currency2">₹</span><span id="dash-budget-target">250</span></div>
+              <div class="metric-sub"><span id="dash-budget-remaining">₹250</span> remaining for today's food</div>
+            </div>
+            <div class="metric-action-row">
+              <button id="btn-nav-nutrition" class="btn btn-secondary btn-sm" style="flex: 1;"><i class="fa-solid fa-chart-pie"></i> View Meal Split</button>
+            </div>
+          </div>
+
+          <!-- 6. Daily Steps Card -->
+          <div class="glass-panel metric-card col-span-1">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-shoe-prints" style="color: var(--accent-orange)"></i> Daily Steps</span>
+              <span id="dash-steps-pct" style="font-size: 0.8rem; font-weight: 700; color: var(--accent-orange);">0%</span>
+            </div>
+            <div>
+              <div class="metric-val-main"><span id="dash-steps-val">0</span> / <span id="dash-steps-target">8,000</span></div>
+              <div class="metric-sub">Non-Exercise Activity Thermogenesis (NEAT)</div>
+            </div>
+            <div class="metric-action-row">
+              <button id="btn-quick-log-steps" class="btn btn-secondary btn-sm" style="flex: 1;"><i class="fa-solid fa-pen"></i> Update Steps</button>
+            </div>
+          </div>
+
+          <!-- 7. Today's Meals Timeline (Col Span 3) -->
+          <div class="glass-panel timeline-card col-span-3">
+            <div class="section-header">
+              <h3 class="section-title"><i class="fa-solid fa-list-check" style="color: var(--primary)"></i> Today's Logged Meals</h3>
+              <button id="btn-add-food-log" class="btn btn-secondary btn-sm"><i class="fa-solid fa-plus"></i> Add Item</button>
+            </div>
+            <div id="dash-meals-timeline-list">
+              <!-- Rendered dynamically -->
+              <p style="color: var(--text-dim); text-align: center; padding: 2rem 0;">No foods logged yet today. Use the AI Camera scanner or Add Food button to begin!</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= VIEW 4: NUTRITION PLAN (7-DAY VIEW) ================= -->
+      <section id="view-nutrition" class="view-panel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="font-size: 1.6rem; font-weight: 800;">7-Day Personalized Nutrition Plan</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Budget-optimized meal blueprints matching your exact macro and allergy profiles.</p>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <button id="btn-regenerate-entire-plan" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrows-rotate"></i> Regenerate Full 7-Day Plan</button>
+          </div>
+        </div>
+
+        <!-- Day Selector Tabs -->
+        <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.75rem; margin-bottom: 1.5rem;" id="nutrition-day-tabs">
+          <button class="btn btn-sm btn-primary day-tab active" data-day="Monday">Monday</button>
+          <button class="btn btn-sm btn-secondary day-tab" data-day="Tuesday">Tuesday</button>
+          <button class="btn btn-sm btn-secondary day-tab" data-day="Wednesday">Wednesday</button>
+          <button class="btn btn-sm btn-secondary day-tab" data-day="Thursday">Thursday</button>
+          <button class="btn btn-sm btn-secondary day-tab" data-day="Friday">Friday</button>
+          <button class="btn btn-sm btn-secondary day-tab" data-day="Saturday">Saturday</button>
+          <button class="btn btn-sm btn-secondary day-tab" data-day="Sunday">Sunday</button>
+        </div>
+
+        <!-- Daily Meals Container -->
+        <div id="nutrition-meals-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+          <!-- Loaded dynamically -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 5: FOOD TRACKER & MANUAL LOG ================= -->
+      <section id="view-tracker" class="view-panel" style="display: none;">
+        <div class="dashboard-grid">
+          <div class="glass-panel col-span-2" style="padding: 1.75rem;">
+            <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;"><i class="fa-solid fa-magnifying-glass" style="color: var(--primary)"></i> Search 100+ Food Database</h3>
+            
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem;">
+              <input type="text" id="food-search-input" class="form-control" placeholder="Search foods (e.g. Eggs, Paneer, Soy Chunks, Chicken, Oats, Rice...)">
+              <select id="food-category-filter" class="form-control" style="width: 150px;">
+                <option value="all">All Categories</option>
+                <option value="Protein">Proteins</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Legumes">Legumes / Dals</option>
+                <option value="Grains">Grains & Staples</option>
+                <option value="Vegetables">Vegetables</option>
+                <option value="Fruits">Fruits</option>
+                <option value="Snacks">Snacks & Beverages</option>
+              </select>
+            </div>
+
+            <div id="food-search-results" style="max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+
+          <!-- Log Custom Portion Form -->
+          <div class="glass-panel col-span-1" style="padding: 1.75rem;">
+            <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem;">Log Selected Item</h3>
+            <div id="selected-food-preview" style="background: rgba(255,255,255,0.04); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem;">
+              <h4 id="sel-food-name" style="font-size: 1.05rem;">Select an item from the left</h4>
+              <p id="sel-food-cals" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Calories & macros will calculate automatically</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Meal Type</label>
+              <select id="log-meal-type" class="form-control">
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Snack">Snack</option>
+                <option value="Dinner">Dinner</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Quantity</label>
+                <input type="number" id="log-qty" class="form-control" value="100" min="1" step="5">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Unit</label>
+                <select id="log-unit" class="form-control">
+                  <option value="g">Grams (g)</option>
+                  <option value="piece">Pieces</option>
+                  <option value="ml">Milliliters (ml)</option>
+                  <option value="cup">Cups</option>
+                  <option value="tbsp">Tablespoons</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="btn-submit-food-log" class="btn btn-primary" style="width: 100%;" disabled><i class="fa-solid fa-plus"></i> Add to Today's Nutrition Log</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 6: AI CAMERA FOOD SCANNER ================= -->
+      <section id="view-scanner" class="view-panel" style="display: none; max-width: 800px; margin: 0 auto;">
+        <div class="glass-panel" style="padding: 2rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+              <h2 style="font-size: 1.5rem; font-weight: 800;"><i class="fa-solid fa-camera" style="color: var(--secondary)"></i> AI Camera Food Scanner</h2>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">Capture plate photo with camera or upload image. AI detects items and scales via verified nutrition DB.</p>
+            </div>
+            <span class="goal-tag" style="background: rgba(6,182,212,0.15); color: var(--secondary);">Vision Pipeline</span>
+          </div>
+
+          <!-- Camera Viewfinder Box -->
+          <div class="camera-viewfinder-container" id="scanner-viewfinder">
+            <video id="camera-feed" class="camera-video" autoplay playsinline muted style="display: none;"></video>
+            <img id="captured-preview-img" style="display: none; width: 100%; height: 100%; object-fit: cover;" />
+            <div class="scanner-laser-line" id="scanner-laser"></div>
+            
+            <div id="camera-placeholder-text" style="text-align: center; color: var(--text-muted);">
+              <i class="fa-solid fa-camera-retro" style="font-size: 3rem; color: var(--secondary); margin-bottom: 0.75rem;"></i>
+              <p style="font-weight: 600;">Camera Viewfinder Ready</p>
+              <p style="font-size: 0.75rem; color: var(--text-dim);">Click 'Start Live Camera' or 'Upload Food Photo'</p>
+            </div>
+          </div>
+
+          <!-- Scanner Controls -->
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+            <button id="btn-start-camera" class="btn btn-secondary btn-sm"><i class="fa-solid fa-video"></i> Start Live Camera</button>
+            <button id="btn-snap-camera" class="btn btn-primary btn-sm" style="display: none;"><i class="fa-solid fa-camera"></i> Snap Photo</button>
+            <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+              <i class="fa-solid fa-upload"></i> Upload Food Image
+              <input type="file" id="scanner-file-input" accept="image/*" style="display: none;">
+            </label>
+            <button id="btn-demo-scan" class="btn btn-accent btn-sm" style="margin-left: auto;"><i class="fa-solid fa-bolt"></i> Test Sample Thali</button>
+          </div>
+
+          <!-- Analysis Results Stage -->
+          <div id="scanner-results-box" style="display: none; background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <h3 style="font-size: 1.15rem; font-weight: 700;">AI Identified Food Items</h3>
+              <span id="scanner-disclaimer" style="font-size: 0.75rem; color: var(--accent-orange);"><i class="fa-solid fa-circle-info"></i> AI estimate — verify portion size for better accuracy</span>
+            </div>
+
+            <!-- Detected Items with dynamic portion sliders -->
+            <div id="scanned-items-list" style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+              <!-- Dynamic Rows -->
+            </div>
+
+            <!-- Total Recalculated Macros -->
+            <div class="glass-panel" style="padding: 1rem; display: flex; justify-content: space-around; text-align: center; margin-bottom: 1.5rem; background: rgba(6,182,212,0.06);">
+              <div><span style="font-size: 0.75rem; color: var(--text-muted);">Calories</span><div id="scan-total-cals" style="font-size: 1.25rem; font-weight: 800;">0 kcal</div></div>
+              <div><span style="font-size: 0.75rem; color: var(--primary);">Protein</span><div id="scan-total-prot" style="font-size: 1.25rem; font-weight: 800;">0 g</div></div>
+              <div><span style="font-size: 0.75rem; color: var(--accent-orange);">Carbs</span><div id="scan-total-carbs" style="font-size: 1.25rem; font-weight: 800;">0 g</div></div>
+              <div><span style="font-size: 0.75rem; color: var(--accent-rose);">Fat</span><div id="scan-total-fat" style="font-size: 1.25rem; font-weight: 800;">0 g</div></div>
+              <div><span style="font-size: 0.75rem; color: var(--text-dim);">Est. Cost</span><div id="scan-total-cost" style="font-size: 1.25rem; font-weight: 800;">₹0</div></div>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem;">
+              <select id="scan-target-meal-type" class="form-control" style="width: 160px;">
+                <option value="Lunch" selected>Log to Lunch</option>
+                <option value="Dinner">Log to Dinner</option>
+                <option value="Breakfast">Log to Breakfast</option>
+                <option value="Snack">Log to Snack</option>
+              </select>
+              <button id="btn-confirm-scan-log" class="btn btn-primary" style="flex: 1;"><i class="fa-solid fa-check"></i> Confirm & Add to Today's Log</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= VIEW 7: WORKOUT PLANNER & TRACKER ================= -->
+      <section id="view-workout" class="view-panel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="font-size: 1.6rem; font-weight: 800;" id="workout-split-title">Upper / Lower Split</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Adaptive, injury-screened training schedule tailored to your equipment and experience.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="btn-regenerate-workout" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrows-rotate"></i> Regenerate Routine</button>
+          </div>
+        </div>
+
+        <!-- Rest Timer Floating Card -->
+        <div id="rest-timer-card" class="glass-panel" style="padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-color: rgba(139,92,246,0.3); background: rgba(139,92,246,0.08);">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="action-icon-box icon-workout" style="width: 40px; height: 40px;"><i class="fa-solid fa-stopwatch"></i></div>
+            <div>
+              <h4 style="font-size: 0.95rem; font-weight: 700;">Set Rest Timer</h4>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Optimal recovery between working sets</p>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div id="rest-timer-display" style="font-family: var(--font-mono); font-size: 1.6rem; font-weight: 800; color: var(--accent-purple);">01:30</div>
+            <button id="btn-timer-toggle" class="btn btn-primary btn-sm"><i class="fa-solid fa-play"></i> Start 90s</button>
+            <button id="btn-timer-reset" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+        </div>
+
+        <!-- Workout Days & Exercises List -->
+        <div id="workout-schedule-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <!-- Loaded dynamically -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 8: PROGRESS ANALYTICS ================= -->
+      <section id="view-progress" class="view-panel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="font-size: 1.6rem; font-weight: 800;">Progress & Analytics</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Track your body composition, consistency streaks, and milestone achievements.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="btn-open-log-progress" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Log Weight & Waist</button>
+          </div>
+        </div>
+
+        <!-- Summary Metric Row -->
+        <div class="quick-action-strip" style="margin-bottom: 1.5rem;">
+          <div class="glass-panel metric-card">
+            <span class="metric-title">Current Weight</span>
+            <div class="metric-val-main" id="prog-current-weight">72.5 kg</div>
+            <div class="metric-sub" id="prog-weight-diff">Started at 75.0 kg (-2.5 kg)</div>
+          </div>
+          <div class="glass-panel metric-card">
+            <span class="metric-title">Current Streak</span>
+            <div class="metric-val-main" id="prog-streak-val" style="color: var(--accent-orange)">🔥 7 Days</div>
+            <div class="metric-sub">Consistent daily logging</div>
+          </div>
+          <div class="glass-panel metric-card">
+            <span class="metric-title">Workouts Completed</span>
+            <div class="metric-val-main" id="prog-workouts-count" style="color: var(--accent-purple)">12</div>
+            <div class="metric-sub">Sessions logged to date</div>
+          </div>
+          <div class="glass-panel metric-card">
+            <span class="metric-title">Target Goal</span>
+            <div class="metric-val-main" id="prog-target-weight" style="color: var(--primary)">68.0 kg</div>
+            <div class="metric-sub">Estimated 5 weeks remaining</div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="dashboard-grid" style="margin-bottom: 2rem;">
+          <!-- Weight Trend -->
+          <div class="glass-panel col-span-2" style="padding: 1.5rem;">
+            <div class="section-header">
+              <h3 class="section-title"><i class="fa-solid fa-chart-line" style="color: var(--secondary)"></i> Weight Trend (kg)</h3>
+              <div style="display: flex; gap: 0.35rem;">
+                <button class="btn btn-sm btn-primary chart-tf-btn" data-tf="weekly">7D</button>
+                <button class="btn btn-sm btn-secondary chart-tf-btn" data-tf="monthly">30D</button>
+                <button class="btn btn-sm btn-secondary chart-tf-btn" data-tf="3-month">90D</button>
+              </div>
+            </div>
+            <div style="height: 260px;">
+              <canvas id="chart-weight-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Calorie & Protein Adherence -->
+          <div class="glass-panel col-span-1" style="padding: 1.5rem;">
+            <div class="section-header">
+              <h3 class="section-title"><i class="fa-solid fa-chart-column" style="color: var(--primary)"></i> Calorie Adherence</h3>
+            </div>
+            <div style="height: 260px;">
+              <canvas id="chart-calories-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gamification & Achievements Badges Grid -->
+        <div class="glass-panel" style="padding: 1.75rem;">
+          <h3 class="section-title" style="margin-bottom: 1.25rem;"><i class="fa-solid fa-trophy" style="color: var(--accent-orange)"></i> Milestone Achievements & Badges</h3>
+          <div id="achievements-badges-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <!-- Loaded dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 9: NUTRIFIT AI COACH ================= -->
+      <section id="view-coach" class="view-panel" style="display: none; max-width: 860px; margin: 0 auto;">
+        <div class="glass-panel chat-window">
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-glass); display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div class="brand-icon" style="width: 42px; height: 42px; background: linear-gradient(135deg, var(--accent-orange), var(--accent-purple));"><i class="fa-solid fa-robot"></i></div>
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 700;">NutriFit AI Coach</h3>
+                <p style="font-size: 0.75rem; color: var(--primary);"><i class="fa-solid fa-circle" style="font-size: 0.55rem;"></i> Active & Connected to Your Daily Targets</p>
+              </div>
+            </div>
+            <span class="goal-tag" style="background: rgba(245,158,11,0.15); color: var(--accent-orange);">Sports Nutrition AI</span>
+          </div>
+
+          <!-- Quick Suggestion Pills -->
+          <div style="padding: 0.75rem 1.5rem; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-glass); display: flex; gap: 0.5rem; overflow-x: auto;" id="coach-quick-pills">
+            <button class="btn btn-secondary btn-sm quick-prompt-pill" data-prompt="Can I eat biryani today?">🍗 Can I eat biryani today?</button>
+            <button class="btn btn-secondary btn-sm quick-prompt-pill" data-prompt="I only have ₹100 left today">💰 I only have ₹100 left today</button>
+            <button class="btn btn-secondary btn-sm quick-prompt-pill" data-prompt="I am short on protein today">💪 Short on protein today</button>
+            <button class="btn btn-secondary btn-sm quick-prompt-pill" data-prompt="What should I eat for dinner?">🍽️ What should I eat for dinner?</button>
+            <button class="btn btn-secondary btn-sm quick-prompt-pill" data-prompt="I missed my workout session">🧘 Missed my workout</button>
+          </div>
+
+          <!-- Chat Messages Scroll Area -->
+          <div class="chat-messages-box" id="coach-chat-messages">
+            <!-- Messages inserted dynamically -->
+          </div>
+
+          <!-- Chat Input Bar -->
+          <form id="form-coach-chat" class="chat-input-bar">
+            <input type="text" id="coach-chat-input" class="form-control" placeholder="Ask anything: 'Give me a 30g protein vegetarian dinner under 400 calories...'" required>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 10: RECIPE LIBRARY ================= -->
+      <section id="view-recipes" class="view-panel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="font-size: 1.6rem; font-weight: 800;">High-Protein Recipe Library</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Delicious, macro-friendly recipes engineered for muscle building and sustainable fat loss.</p>
+          </div>
+        </div>
+
+        <!-- Recipe Filters -->
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+          <input type="text" id="recipe-search-input" class="form-control" placeholder="Search recipes (e.g. Soya Bhurji, Khichdi, Oats, Chicken...)" style="max-width: 320px;">
+          <button class="btn btn-sm btn-primary recipe-filter-btn active" data-filter="all">All Recipes</button>
+          <button class="btn btn-sm btn-secondary recipe-filter-btn" data-filter="High Protein">High Protein</button>
+          <button class="btn btn-sm btn-secondary recipe-filter-btn" data-filter="Budget">Budget Friendly</button>
+          <button class="btn btn-sm btn-secondary recipe-filter-btn" data-filter="Vegetarian">Vegetarian</button>
+          <button class="btn btn-sm btn-secondary recipe-filter-btn" data-filter="Quick">Quick (< 15 Mins)</button>
+        </div>
+
+        <div id="recipes-grid-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+          <!-- Loaded dynamically -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 11: ADMIN PORTAL ================= -->
+      <section id="view-admin" class="view-panel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <div>
+            <h2 style="font-size: 1.6rem; font-weight: 800;"><i class="fa-solid fa-shield-halved" style="color: var(--primary)"></i> Admin Master Portal</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Manage Food Database Prices, System Health, and User Accounts.</p>
+          </div>
+        </div>
+
+        <!-- Admin System Stats -->
+        <div class="quick-action-strip" style="margin-bottom: 1.5rem;">
+          <div class="glass-panel metric-card">
+            <span class="metric-title">Registered Users</span>
+            <div class="metric-val-main" id="admin-stat-users">0</div>
+          </div>
+          <div class="glass-panel metric-card">
+            <span class="metric-title">Food Items in DB</span>
+            <div class="metric-val-main" id="admin-stat-foods">0</div>
+          </div>
+          <div class="glass-panel metric-card">
+            <span class="metric-title">Curated Recipes</span>
+            <div class="metric-val-main" id="admin-stat-recipes">0</div>
+          </div>
+          <div class="glass-panel metric-card">
+            <span class="metric-title">Exercise Database</span>
+            <div class="metric-val-main" id="admin-stat-exercises">0</div>
+          </div>
+        </div>
+
+        <!-- In-Place Food Price Manager -->
+        <div class="glass-panel" style="padding: 1.75rem;">
+          <h3 class="section-title" style="margin-bottom: 1rem;"><i class="fa-solid fa-indian-rupee-sign" style="color: var(--primary)"></i> Food Database & Price Editor</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Update market commodity prices in real time. The AI recalculates all user budget templates dynamically.</p>
+          
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-glass); color: var(--text-muted);">
+                  <th style="padding: 0.75rem;">Food Name</th>
+                  <th style="padding: 0.75rem;">Category</th>
+                  <th style="padding: 0.75rem;">Serving</th>
+                  <th style="padding: 0.75rem;">Calories</th>
+                  <th style="padding: 0.75rem;">Protein</th>
+                  <th style="padding: 0.75rem;">Current Price (₹)</th>
+                  <th style="padding: 0.75rem;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-foods-table-body">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS & OVERLAYS ================= -->
+
+  <!-- Modal 1: Smart Food Substitution Modal -->
+  <div class="modal-overlay" id="modal-substitute">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-shuffle" style="color: var(--secondary)"></i> Smart Food Substitution</h3>
+        <button class="modal-close" onclick="closeModal('modal-substitute')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="substitute-modal-content">
+        <!-- Loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Recipe Detail View Modal -->
+  <div class="modal-overlay" id="modal-recipe-detail">
+    <div class="modal-box" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-recipe-title">Recipe Details</h3>
+        <button class="modal-close" onclick="closeModal('modal-recipe-detail')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="recipe-modal-body">
+        <!-- Loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Log Weight / Measurements Modal -->
+  <div class="modal-overlay" id="modal-log-progress">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-weight-scale" style="color: var(--primary)"></i> Log Body Metrics</h3>
+        <button class="modal-close" onclick="closeModal('modal-log-progress')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-log-progress-metrics">
+        <div class="form-group">
+          <label class="form-label">Body Weight (kg)</label>
+          <input type="number" id="inp-log-weight" class="form-control" step="0.1" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Waist (cm) [Optional]</label>
+            <input type="number" id="inp-log-waist" class="form-control" step="0.5">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Daily Steps</label>
+            <input type="number" id="inp-log-steps-metric" class="form-control" value="8000" step="500">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;"><i class="fa-solid fa-floppy-disk"></i> Save Metrics</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Frontend JavaScript Modules -->
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/onboarding.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/nutrition.js"></script>
+  <script src="/js/scanner.js"></script>
+  <script src="/js/workout.js"></script>
+  <script src="/js/progress.js"></script>
+  <script src="/js/coach.js"></script>
+  <script src="/js/recipes.js"></script>
+  <script src="/js/admin.js"></script>
+
+</body>
+</html>

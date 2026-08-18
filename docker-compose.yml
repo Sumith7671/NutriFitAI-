@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  nutrifit-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nutrifit_ai_platform
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=NutriFit AI
+      - APP_ENV=production
+      - DEBUG=false
+      - SECRET_KEY=nutrifit-ai-super-secret-production-key-2026-secure-jwt-token
+      - AI_PROVIDER=mock # change to "gemini" or "openai" when providing API keys
+      - GEMINI_API_KEY=
+      - OPENAI_API_KEY=
+      - DATABASE_URL=sqlite:////app/nutrifit.db
+    volumes:
+      - nutrifit_data:/app
+      - nutrifit_uploads:/app/uploads
+
+volumes:
+  nutrifit_data:
+  nutrifit_uploads:
